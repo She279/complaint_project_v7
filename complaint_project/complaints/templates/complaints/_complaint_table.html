@@ -1,0 +1,104 @@
+{% if complaints %}
+<div style="overflow-x:auto;">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Category</th>
+                {% if request.session.authority_id %}<th>Student</th>{% endif %}
+                <th>Status</th>
+                <th>Proof</th>
+                <th>Filed On</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in complaints %}
+            <tr>
+                <td style="color:var(--muted);font-size:0.8rem;">{{ forloop.counter }}</td>
+                <td>
+                    <strong>{{ c.title }}</strong>
+                    <div style="color:var(--muted);font-size:0.8rem;margin-top:2px;">{{ c.description|truncatechars:50 }}</div>
+                </td>
+                <td><span class="badge-cat">{{ c.get_category_display }}</span></td>
+
+                {% if request.session.authority_id %}
+                <td>
+                    <strong>{{ c.student.first_name }} {{ c.student.last_name }}</strong>
+                    <div style="font-size:0.75rem;color:var(--muted);">{{ c.student.email }}</div>
+                    {% if c.student.is_blocked %}
+                        <span class="badge" style="background:#fef2f2;color:#dc2626;margin-top:3px;">🚫 Blocked</span>
+                    {% endif %}
+                </td>
+                {% endif %}
+
+                <td>
+                    {% if c.status == 'solved' %}
+                        <span class="badge badge-solved">✓ Solved</span>
+                        {% if c.resolved_by %}<div style="color:var(--muted);font-size:0.75rem;margin-top:3px;">by {{ c.resolved_by.name }}</div>{% endif %}
+                    {% else %}
+                        <span class="badge badge-pending">⏳ Pending</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if c.proof %}
+                        <a href="{{ c.proof.url }}" target="_blank">
+                            <img src="{{ c.proof.url }}" alt="proof" class="proof-thumb">
+                        </a>
+                    {% else %}
+                        <span style="color:var(--muted);font-size:0.8rem;">—</span>
+                    {% endif %}
+                </td>
+
+                <td style="color:var(--muted);font-size:0.85rem;white-space:nowrap;">{{ c.created_at|date:"d M Y" }}</td>
+
+                <td>
+                    <div style="display:flex;flex-direction:column;gap:0.4rem;min-width:110px;">
+
+                        {% if request.session.student_id %}
+                            {% if c.status == 'solved' %}
+                                <a href="{% url 'complaint_detail' c.id %}" class="btn btn-outline btn-sm">💬 Comments</a>
+                            {% endif %}
+                            {% if c.student.id == request.session.student_id and c.status == 'pending' %}
+                                <a href="{% url 'edit_complaint' c.id %}" class="btn btn-outline btn-sm">✏️ Edit</a>
+                                <a href="{% url 'authority_delete_complaint' c.id %}" class="btn btn-sm"
+                                   style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;"
+                                   onclick="return confirm('Delete this complaint?')">🗑️ Delete</a>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if request.session.authority_id %}
+                            {% if c.status == 'pending' and not c.student.is_blocked %}
+                                <a href="{% url 'mark_solved' c.id %}" class="btn btn-success btn-sm"
+                                   onclick="return confirm('Mark as solved?')">✓ Mark Solved</a>
+                            {% endif %}
+                            {% if c.status == 'solved' %}
+                                <a href="{% url 'authority_complaint_detail' c.id %}" class="btn btn-outline btn-sm">💬 Comments</a>
+                            {% endif %}
+                            {% if not c.student.is_blocked %}
+                                <a href="{% url 'report_student' c.id %}" class="btn btn-sm"
+                                   style="background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;">🚩 Report</a>
+                            {% else %}
+                                <span style="color:#dc2626;font-size:0.8rem;font-weight:600;">🚫 Blocked</span>
+                            {% endif %}
+                        {% endif %}
+
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty">
+    <div class="empty-icon">📭</div>
+    <h3>No complaints here</h3>
+    <p>Nothing to show in this tab.</p>
+    {% if request.session.student_id %}
+    <a href="{% url 'file_complaint' %}" class="btn btn-accent" style="margin-top:1rem;">File a Complaint</a>
+    {% endif %}
+</div>
+{% endif %}

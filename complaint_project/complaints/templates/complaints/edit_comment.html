@@ -1,0 +1,26 @@
+{% extends 'complaints/base.html' %}
+{% block title %}Edit Comment — CampusVoice{% endblock %}
+{% block content %}
+<main>
+    <div style="max-width:560px;margin:0 auto;">
+        <div class="card" style="margin-top:3rem;">
+            <h2 style="font-family:'Syne',sans-serif;font-weight:800;margin-bottom:1.5rem;">✏️ Edit Comment</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Your Comment</label>
+                    <textarea name="text" rows="4" required>{{ comment.text }}</textarea>
+                </div>
+                <div style="display:flex;gap:1rem;justify-content:flex-end;">
+                    {% if authority %}
+                        <a href="{% url 'authority_complaint_detail' comment.complaint.id %}" class="btn btn-outline">Cancel</a>
+                    {% else %}
+                        <a href="{% url 'complaint_detail' comment.complaint.id %}" class="btn btn-outline">Cancel</a>
+                    {% endif %}
+                    <button type="submit" class="btn btn-primary">Save →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+{% endblock %}

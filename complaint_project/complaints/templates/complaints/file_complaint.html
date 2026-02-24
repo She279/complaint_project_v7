@@ -1,0 +1,394 @@
+{% extends 'complaints/base.html' %}
+{% block title %}File a Complaint — CampusVoice{% endblock %}
+
+{% block content %}
+<main>
+    <div style="max-width:640px; margin:0 auto;">
+        <div class="page-header">
+            <a href="{% url 'student_dashboard' %}" style="color:var(--muted); text-decoration:none; font-size:0.9rem;">← Back to Dashboard</a>
+            <h1 style="margin-top:0.5rem;">File a Complaint</h1>
+            <p>Describe the issue clearly so authorities can resolve it quickly.</p>
+        </div>
+
+        <div class="card">
+            <form method="post" enctype="multipart/form-data" id="complaintForm">
+                {% csrf_token %}
+                
+                <!-- Hidden GPS fields -->
+                <input type="hidden" name="user_latitude" id="userLatitude">
+                <input type="hidden" name="user_longitude" id="userLongitude">
+
+                <div class="form-group">
+                    <label>Complaint Title</label>
+                    <input type="text" name="title" placeholder="e.g. Broken fans in Room 204" value="{{ form_data.title|default:'' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <!-- AI Detection Status -->
+                    <div id="aiCategoryStatus" style="display:none; background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:0.75rem 1rem; margin-bottom:0.75rem; font-size:0.85rem; color:#1d4ed8;">
+                        <span>🤖</span>
+                        <span id="aiCategoryText"><strong>Analyzing image...</strong> AI is detecting the complaint category.</span>
+                    </div>
+                    <select name="category" id="categorySelect" required>
+                        <option value="" disabled {% if not form_data.category %}selected{% endif %}>Select a category</option>
+                        {% for val, display in categories %}
+                            <option value="{{ val }}" {% if form_data.category == val %}selected{% endif %}>{{ display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" placeholder="Describe the issue in detail — what happened, where, and since when..." required>{{ form_data.description|default:'' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        Photo Proof
+                        <span style="color:var(--muted); font-weight:400; font-size:0.85rem;">(optional)</span>
+                    </label>
+
+                    <!-- GPS Location Status -->
+                    <div id="gpsStatus" style="background:#fef3c7; border:1px solid #fcd34d; border-radius:8px; padding:0.75rem 1rem; margin-bottom:0.75rem; font-size:0.85rem; color:#92400e; display:flex; gap:0.5rem; align-items:flex-start;">
+                        <span>📍</span>
+                        <span id="gpsStatusText"><strong>Getting your location...</strong> Please allow location access for photo verification.</span>
+                    </div>
+
+                    <div style="background:#fefce8; border:1px solid #fde68a; border-radius:8px; padding:0.75rem 1rem; margin-bottom:0.75rem; font-size:0.85rem; color:#92400e; display:flex; gap:0.5rem; align-items:flex-start;">
+                        <span>🛡️</span>
+                        <span><strong>GPS Photo Verification:</strong> Photos must be taken at the actual location using your camera (not from gallery). The system verifies the photo's GPS coordinates match your current location and checks the timestamp.</span>
+                    </div>
+
+                    <div style="background:#fefce8; border:1px solid #fde68a; border-radius:8px; padding:0.75rem 1rem; margin-bottom:0.75rem; font-size:0.85rem; color:#92400e; display:flex; gap:0.5rem; align-items:flex-start;">
+                        <span>🤖</span>
+                        <span><strong>AI Validation (Gemini):</strong> If you attach a photo, it will be automatically checked to confirm it shows actual damage matching your selected category. Unrelated or undamaged photos will be rejected.</span>
+                    </div>
+
+                    <!-- Camera Capture Section -->
+                    <div id="cameraSection" style="border:2px dashed var(--border); border-radius:12px; padding:1.5rem; background:var(--bg); text-align:center;">
+                        
+                        <!-- Camera Preview (hidden by default) -->
+                        <div id="cameraPreview" style="display:none; margin-bottom:1rem;">
+                            <video id="videoElement" autoplay playsinline style="width:100%; max-width:400px; border-radius:8px; background:#000;"></video>
+                        </div>
+                        
+                        <!-- Captured Photo Preview -->
+                        <div id="photoPreview" style="display:none; margin-bottom:1rem;">
+                            <img id="capturedImage" style="width:100%; max-width:400px; border-radius:8px; border:2px solid #22c55e;">
+                            <p style="color:#22c55e; font-weight:600; margin-top:0.5rem;">✓ Photo captured with GPS data</p>
+                        </div>
+                        
+                        <!-- Canvas for capturing photo (hidden) -->
+                        <canvas id="photoCanvas" style="display:none;"></canvas>
+                        
+                        <!-- Camera Controls -->
+                        <div id="cameraControls">
+                            <button type="button" id="startCameraBtn" onclick="startCamera()" style="background:#3b82f6; color:white; border:none; padding:0.75rem 1.5rem; border-radius:8px; cursor:pointer; font-size:1rem; display:inline-flex; align-items:center; gap:0.5rem;">
+                                📸 Open Camera
+                            </button>
+                            
+                            <button type="button" id="captureBtn" onclick="capturePhoto()" style="display:none; background:#22c55e; color:white; border:none; padding:0.75rem 1.5rem; border-radius:8px; cursor:pointer; font-size:1rem;">
+                                📷 Take Photo
+                            </button>
+                            
+                            <button type="button" id="retakeBtn" onclick="retakePhoto()" style="display:none; background:#ef4444; color:white; border:none; padding:0.75rem 1.5rem; border-radius:8px; cursor:pointer; font-size:1rem; margin-left:0.5rem;">
+                                🔄 Retake
+                            </button>
+                        </div>
+                        
+                        <p style="font-size:0.75rem; color:var(--muted); margin-top:0.75rem;">
+                            📍 Photo will be tagged with your current GPS location and timestamp
+                        </p>
+                        
+                        <!-- Hidden file input for the captured image -->
+                        <input type="file" id="proofInput" name="proof" accept="image/*" style="display:none;">
+                    </div>
+
+                    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:0.65rem 1rem; margin-top:0.75rem; font-size:0.82rem; color:#166534;">
+                        💡 <strong>Tips for a valid photo:</strong> Make sure the damage is clearly visible, well-lit, and take the photo at the actual problem location.
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:1rem; justify-content:flex-end; margin-top:1.5rem;">
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-accent" id="submitBtn">Submit Complaint →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+let videoStream = null;
+let userLatitude = null;
+let userLongitude = null;
+let photoCaptured = false;
+
+// Get user's current location on page load
+document.addEventListener('DOMContentLoaded', function() {
+    getLocation();
+});
+
+function getLocation() {
+    const statusDiv = document.getElementById('gpsStatus');
+    const statusText = document.getElementById('gpsStatusText');
+    
+    if (!navigator.geolocation) {
+        statusDiv.style.background = '#fee2e2';
+        statusDiv.style.borderColor = '#fca5a5';
+        statusDiv.style.color = '#dc2626';
+        statusText.innerHTML = '<strong>Error:</strong> Geolocation is not supported by your browser.';
+        return;
+    }
+    
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            userLatitude = position.coords.latitude;
+            userLongitude = position.coords.longitude;
+            
+            document.getElementById('userLatitude').value = userLatitude;
+            document.getElementById('userLongitude').value = userLongitude;
+            
+            statusDiv.style.background = '#dcfce7';
+            statusDiv.style.borderColor = '#86efac';
+            statusDiv.style.color = '#166534';
+            statusText.innerHTML = '<strong>✓ Location acquired!</strong> GPS coordinates: ' + userLatitude.toFixed(6) + ', ' + userLongitude.toFixed(6);
+        },
+        function(error) {
+            statusDiv.style.background = '#fee2e2';
+            statusDiv.style.borderColor = '#fca5a5';
+            statusDiv.style.color = '#dc2626';
+            
+            let errorMsg = '';
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    errorMsg = 'Location access denied. Please enable location permissions to upload photos.';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    errorMsg = 'Location information unavailable. Please try again.';
+                    break;
+                case error.TIMEOUT:
+                    errorMsg = 'Location request timed out. Please try again.';
+                    break;
+                default:
+                    errorMsg = 'An unknown error occurred while getting location.';
+            }
+            statusText.innerHTML = '<strong>Error:</strong> ' + errorMsg;
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+}
+
+async function startCamera() {
+    const videoElement = document.getElementById('videoElement');
+    const cameraPreview = document.getElementById('cameraPreview');
+    const startBtn = document.getElementById('startCameraBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const photoPreview = document.getElementById('photoPreview');
+    
+    // Check if location is available
+    if (!userLatitude || !userLongitude) {
+        alert('Please wait for GPS location to be acquired, or enable location permissions.');
+        return;
+    }
+    
+    try {
+        // Request camera with preference for rear camera (environment) on mobile
+        videoStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 }
+            },
+            audio: false
+        });
+        
+        videoElement.srcObject = videoStream;
+        cameraPreview.style.display = 'block';
+        photoPreview.style.display = 'none';
+        startBtn.style.display = 'none';
+        captureBtn.style.display = 'inline-block';
+        
+    } catch (err) {
+        console.error('Camera error:', err);
+        alert('Could not access camera. Please ensure camera permissions are granted.\n\nError: ' + err.message);
+    }
+}
+
+function capturePhoto() {
+    const videoElement = document.getElementById('videoElement');
+    const canvas = document.getElementById('photoCanvas');
+    const capturedImage = document.getElementById('capturedImage');
+    const cameraPreview = document.getElementById('cameraPreview');
+    const photoPreview = document.getElementById('photoPreview');
+    const captureBtn = document.getElementById('captureBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const proofInput = document.getElementById('proofInput');
+    
+    // Set canvas dimensions
+    canvas.width = videoElement.videoWidth;
+    canvas.height = videoElement.videoHeight;
+    
+    // Draw video frame to canvas
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(videoElement, 0, 0);
+    
+    // Convert to blob and create file
+    canvas.toBlob(function(blob) {
+        // Create a new file with timestamp in name
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const file = new File([blob], `complaint_photo_${timestamp}.jpg`, { type: 'image/jpeg' });
+        
+        // Create a DataTransfer to set the file input
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        proofInput.files = dataTransfer.files;
+        
+        photoCaptured = true;
+        
+        // Show preview
+        capturedImage.src = canvas.toDataURL('image/jpeg', 0.9);
+        cameraPreview.style.display = 'none';
+        photoPreview.style.display = 'block';
+        captureBtn.style.display = 'none';
+        retakeBtn.style.display = 'inline-block';
+        
+        // Stop camera stream
+        if (videoStream) {
+            videoStream.getTracks().forEach(track => track.stop());
+            videoStream = null;
+        }
+        
+        // AUTO-CATEGORIZE: Call AI to detect category
+        autoCategorizeImage(blob);
+        
+    }, 'image/jpeg', 0.9);
+}
+
+// AI Auto-Categorization Function
+async function autoCategorizeImage(imageBlob) {
+    const aiStatusDiv = document.getElementById('aiCategoryStatus');
+    const aiStatusText = document.getElementById('aiCategoryText');
+    const categorySelect = document.getElementById('categorySelect');
+    
+    // Show status
+    aiStatusDiv.style.display = 'flex';
+    aiStatusDiv.style.alignItems = 'flex-start';
+    aiStatusDiv.style.gap = '0.5rem';
+    aiStatusText.innerHTML = '<strong>🔍 Analyzing image...</strong> AI is detecting the complaint category.';
+    
+    try {
+        // Create form data
+        const formData = new FormData();
+        formData.append('image', imageBlob, 'complaint_photo.jpg');
+        
+        // Get description if available
+        const description = document.querySelector('textarea[name="description"]').value;
+        if (description) {
+            formData.append('description', description);
+        }
+        
+        // Call auto-categorize API
+        const response = await fetch('{% url "auto_categorize_image" %}', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success && data.category) {
+            // Auto-select the detected category
+            categorySelect.value = data.category;
+            
+            // Update status with success
+            aiStatusDiv.style.background = '#dcfce7';
+            aiStatusDiv.style.borderColor = '#86efac';
+            aiStatusDiv.style.color = '#166534';
+            
+            let confidence = data.confidence || 0;
+            let methodText = data.method === 'image_ai' ? 'Image AI' : 
+                            data.method === 'text_analysis' ? 'Text Analysis' : 'Auto';
+            
+            aiStatusText.innerHTML = `<strong>✓ Category detected:</strong> ${data.category_name} (${confidence}% confidence via ${methodText})`;
+            
+            // Show detected objects if available
+            if (data.details && data.details.length > 0) {
+                aiStatusText.innerHTML += `<br><small style="color:#059669;">Detected: ${data.details.slice(0, 3).join(', ')}</small>`;
+            }
+            
+            // Highlight the select briefly
+            categorySelect.style.border = '2px solid #22c55e';
+            categorySelect.style.background = '#f0fdf4';
+            setTimeout(() => {
+                categorySelect.style.border = '';
+                categorySelect.style.background = '';
+            }, 3000);
+            
+        } else {
+            // Show warning but don't fail
+            aiStatusDiv.style.background = '#fef3c7';
+            aiStatusDiv.style.borderColor = '#fcd34d';
+            aiStatusDiv.style.color = '#92400e';
+            aiStatusText.innerHTML = '<strong>⚠️ Could not auto-detect category.</strong> Please select manually.';
+        }
+        
+    } catch (error) {
+        console.error('Auto-categorize error:', error);
+        aiStatusDiv.style.background = '#fef3c7';
+        aiStatusDiv.style.borderColor = '#fcd34d';
+        aiStatusDiv.style.color = '#92400e';
+        aiStatusText.innerHTML = '<strong>⚠️ AI categorization unavailable.</strong> Please select category manually.';
+    }
+}
+
+function retakePhoto() {
+    const startBtn = document.getElementById('startCameraBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const photoPreview = document.getElementById('photoPreview');
+    const proofInput = document.getElementById('proofInput');
+    
+    // Clear the file input
+    proofInput.value = '';
+    photoCaptured = false;
+    
+    // Hide preview and show start button
+    photoPreview.style.display = 'none';
+    retakeBtn.style.display = 'none';
+    startBtn.style.display = 'inline-block';
+    
+    // Restart camera
+    startCamera();
+}
+
+// Form submission handling
+document.getElementById('complaintForm').addEventListener('submit', function(e) {
+    const proof = document.getElementById('proofInput');
+    
+    if (proof.files.length > 0) {
+        // Check if we have location
+        if (!userLatitude || !userLongitude) {
+            e.preventDefault();
+            alert('GPS location is required when uploading a photo. Please enable location permissions and refresh the page.');
+            return;
+        }
+        
+        const btn = document.getElementById('submitBtn');
+        btn.textContent = '🛡️ Validating Photo...';
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+    }
+});
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', function() {
+    if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+    }
+});
+</script>
+{% endblock %}

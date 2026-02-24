@@ -1,0 +1,50 @@
+{% extends 'complaints/base.html' %}
+{% block title %}My Complaints — CampusVoice{% endblock %}
+
+{% block content %}
+<main>
+    <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <h1>Hello, {{ student.first_name }} 👋</h1>
+            <p>Viewing all campus complaints — full transparency across all students.</p>
+        </div>
+        <a href="{% url 'file_complaint' %}" class="btn btn-accent">+ File New Complaint</a>
+    </div>
+
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:0.85rem 1.2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem;font-size:0.9rem;color:#1d4ed8;">
+        <span style="font-size:1.2rem;">🔍</span>
+        <span><strong>Transparent Portal:</strong> All students can see all campus complaints. You have filed <strong>{{ my_complaints_count }}</strong> complaint(s).</span>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card accent">
+            <span class="num">{{ all_complaints.count }}</span>
+            <span class="lbl">Total Campus Complaints</span>
+        </div>
+        <div class="stat-card green">
+            <span class="num">{{ solved_complaints.count }}</span>
+            <span class="lbl">Solved</span>
+        </div>
+        <div class="stat-card blue">
+            <span class="num">{{ unsolved_complaints.count }}</span>
+            <span class="lbl">Pending</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="tabs">
+            <a href="?tab=all"      class="tab {% if tab == 'all' %}active{% endif %}">All ({{ all_complaints.count }})</a>
+            <a href="?tab=solved"   class="tab {% if tab == 'solved' %}active{% endif %}">✅ Solved ({{ solved_complaints.count }})</a>
+            <a href="?tab=unsolved" class="tab {% if tab == 'unsolved' %}active{% endif %}">⏳ Pending ({{ unsolved_complaints.count }})</a>
+        </div>
+
+        {% if tab == 'solved' %}
+            {% with complaints=solved_complaints %}{% include 'complaints/_complaint_table.html' %}{% endwith %}
+        {% elif tab == 'unsolved' %}
+            {% with complaints=unsolved_complaints %}{% include 'complaints/_complaint_table.html' %}{% endwith %}
+        {% else %}
+            {% with complaints=all_complaints %}{% include 'complaints/_complaint_table.html' %}{% endwith %}
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

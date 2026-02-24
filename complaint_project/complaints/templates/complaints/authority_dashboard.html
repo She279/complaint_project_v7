@@ -1,0 +1,187 @@
+{% extends 'complaints/base.html' %}
+{% block title %}Authority Dashboard — CampusVoice{% endblock %}
+
+{% block content %}
+<main>
+    <div class="page-header">
+        <h1>Authority Dashboard 🏛️</h1>
+        <p>Welcome, <strong>{{ authority.name }}</strong></p>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card accent"><span class="num">{{ all_complaints.count }}</span><span class="lbl">Active</span></div>
+        <div class="stat-card green"><span class="num">{{ solved_complaints.count }}</span><span class="lbl">Solved</span></div>
+        <div class="stat-card blue"><span class="num">{{ unsolved_complaints.count }}</span><span class="lbl">Pending</span></div>
+    </div>
+
+    <div class="card">
+        <div class="tabs" style="flex-wrap:wrap;gap:0.25rem;">
+            <a href="?tab=all"      class="tab {% if tab == 'all' %}active{% endif %}">📋 All</a>
+            <a href="?tab=solved"   class="tab {% if tab == 'solved' %}active{% endif %}">✅ Solved</a>
+            <a href="?tab=unsolved" class="tab {% if tab == 'unsolved' %}active{% endif %}">⏳ Pending</a>
+            <a href="?tab=comments" class="tab {% if tab == 'comments' %}active{% endif %}">💬 Comments</a>
+            <a href="?tab=reported" class="tab {% if tab == 'reported' %}active{% endif %}" style="color:#f97316;">🚩 Reported ({{ reported_complaints.count }})</a>
+            <a href="?tab=deleted"  class="tab {% if tab == 'deleted' %}active{% endif %}" style="color:#dc2626;">🗑️ Deleted Records ({{ deleted_records.count }})</a>
+        </div>
+
+        {% if tab == 'reported' %}
+        <!-- ═══ REPORTED ══════════════════════════════════════════════════ -->
+        <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;gap:0.75rem;">
+            <span style="font-size:1.5rem;">🚩</span>
+            <div>
+                <strong style="color:#c2410c;">Reported & Blocked Students — Authority View Only</strong>
+                <p style="color:#7c2d12;font-size:0.85rem;margin-top:0.2rem;">Complaints and comments from blocked students. Hidden from student portal.</p>
+            </div>
+        </div>
+
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;font-size:1.05rem;">📋 Blocked Students' Complaints ({{ reported_complaints.count }})</h3>
+        {% if reported_complaints %}
+        <div style="overflow-x:auto;margin-bottom:2rem;">
+            <table>
+                <thead><tr><th>#</th><th>Title</th><th>Category</th><th>Student</th><th>Block Reason</th><th>Proof</th><th>Date</th></tr></thead>
+                <tbody>
+                {% for c in reported_complaints %}
+                <tr style="background:#fff7f7;">
+                    <td style="color:var(--muted);font-size:0.8rem;">{{ forloop.counter }}</td>
+                    <td><strong>{{ c.title }}</strong><div style="color:var(--muted);font-size:0.8rem;">{{ c.description|truncatechars:40 }}</div></td>
+                    <td><span class="badge-cat">{{ c.get_category_display }}</span></td>
+                    <td>
+                        <strong>{{ c.student.first_name }} {{ c.student.last_name }}</strong>
+                        <div style="font-size:0.75rem;color:var(--muted);">{{ c.student.email }}</div>
+                        <span style="background:#fef2f2;color:#dc2626;font-size:0.72rem;padding:2px 6px;border-radius:4px;display:inline-block;margin-top:2px;">🚫 Blocked</span>
+                    </td>
+                    <td style="font-size:0.82rem;color:#7c2d12;max-width:160px;">{{ c.student.block_reason|truncatechars:70 }}</td>
+                    <td>{% if c.proof %}<a href="{{ c.proof.url }}" target="_blank"><img src="{{ c.proof.url }}" class="proof-thumb"></a>{% else %}—{% endif %}</td>
+                    <td style="color:var(--muted);font-size:0.82rem;white-space:nowrap;">{{ c.created_at|date:"d M Y" }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty" style="margin-bottom:2rem;"><div class="empty-icon">✅</div><h3>No blocked students</h3></div>
+        {% endif %}
+
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;font-size:1.05rem;">💬 Blocked Students' Comments ({{ reported_comments.count }})</h3>
+        {% if reported_comments %}
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            {% for comment in reported_comments %}
+            <div style="background:#fff7f7;border:1px solid #fecaca;border-radius:10px;padding:1rem;">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                    <div>
+                        <strong style="font-size:0.9rem;">🚫 {{ comment.student.first_name }} {{ comment.student.last_name }} <span style="color:#dc2626;font-weight:400;font-size:0.8rem;">(Blocked)</span></strong>
+                        <div style="color:var(--muted);font-size:0.8rem;">On: <em>{{ comment.complaint.title }}</em></div>
+                    </div>
+                    <span style="color:var(--muted);font-size:0.78rem;">{{ comment.created_at|date:"d M Y, H:i" }}</span>
+                </div>
+                <p style="color:#7c2d12;margin-top:0.6rem;font-size:0.9rem;line-height:1.6;">{{ comment.text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty"><div class="empty-icon">💭</div><h3>No comments from blocked students</h3></div>
+        {% endif %}
+
+        {% elif tab == 'deleted' %}
+        <!-- ═══ DELETED RECORDS ══════════════════════════════════════════ -->
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;gap:0.75rem;">
+            <span style="font-size:1.5rem;">🗑️</span>
+            <div>
+                <strong style="color:#dc2626;">Deleted Records — Authority View Only</strong>
+                <p style="color:#7f1d1d;font-size:0.85rem;margin-top:0.2rem;">Full details of all deleted complaints and comments are permanently saved here.</p>
+            </div>
+        </div>
+
+        {% if deleted_records %}
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+            {% for record in deleted_records %}
+            <div style="background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:1.1rem;position:relative;">
+                <!-- Type badge -->
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+                    <div style="display:flex;align-items:center;gap:0.6rem;">
+                        {% if record.record_type == 'complaint' %}
+                            <span style="background:#fef2f2;color:#dc2626;font-size:0.78rem;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid #fecaca;">📋 DELETED COMPLAINT</span>
+                        {% else %}
+                            <span style="background:#eff6ff;color:#1d4ed8;font-size:0.78rem;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid #bfdbfe;">💬 DELETED COMMENT</span>
+                        {% endif %}
+                    </div>
+                    <span style="color:var(--muted);font-size:0.78rem;">🗑️ {{ record.deleted_at|date:"d M Y, H:i" }} {% if record.deleted_by %}by {{ record.deleted_by.name }}{% endif %}</span>
+                </div>
+
+                <!-- Student info -->
+                <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0.75rem;margin-bottom:0.75rem;font-size:0.85rem;">
+                    <strong>Student:</strong> {{ record.student_name }} &nbsp;|&nbsp;
+                    <strong>Email:</strong> {{ record.student_email }}
+                </div>
+
+                <!-- Content -->
+                {% if record.record_type == 'complaint' %}
+                <div style="font-size:0.9rem;">
+                    <div style="margin-bottom:0.4rem;"><strong>Title:</strong> {{ record.complaint_title }}</div>
+                    <div style="margin-bottom:0.4rem;"><strong>Category:</strong> <span class="badge-cat">{{ record.complaint_category }}</span></div>
+                    <div><strong>Description:</strong> {{ record.complaint_desc }}</div>
+                </div>
+                {% else %}
+                <div style="font-size:0.9rem;">
+                    <div style="margin-bottom:0.4rem;"><strong>Complaint:</strong> {{ record.complaint_title }} ({{ record.complaint_category }})</div>
+                    <div style="background:#fff;border:1px solid var(--border);border-radius:6px;padding:0.6rem;margin-top:0.4rem;color:#374151;line-height:1.6;">{{ record.comment_text }}</div>
+                </div>
+                {% endif %}
+
+                <!-- Reason -->
+                {% if record.reason %}
+                <div style="margin-top:0.75rem;font-size:0.85rem;color:#6b7280;border-top:1px solid var(--border);padding-top:0.6rem;">
+                    <strong>Reason:</strong> {{ record.reason }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty">
+            <div class="empty-icon">📂</div>
+            <h3>No deleted records yet</h3>
+            <p>When complaints or comments are deleted, full details will be saved here.</p>
+        </div>
+        {% endif %}
+
+        {% elif tab == 'comments' %}
+        <!-- ═══ COMMENTS ══════════════════════════════════════════════════ -->
+        {% if recent_comments %}
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+            {% for comment in recent_comments %}
+            <div style="background:{% if comment.is_authority_comment %}#eff6ff{% else %}var(--paper){% endif %};border:1px solid {% if comment.is_authority_comment %}#bfdbfe{% else %}var(--border){% endif %};border-radius:10px;padding:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">
+                    <div>
+                        <strong style="font-size:0.9rem;">{{ comment.author_name }}</strong>
+                        <div style="color:var(--muted);font-size:0.8rem;margin-top:2px;">
+                            On: <a href="{% url 'authority_complaint_detail' comment.complaint.id %}" style="color:var(--accent2);text-decoration:none;">{{ comment.complaint.title }}</a>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                        <span style="color:var(--muted);font-size:0.78rem;">{{ comment.created_at|date:"d M Y, H:i" }}</span>
+                        {% if comment.is_authority_comment and comment.authority.id == authority.id %}
+                            <a href="{% url 'edit_comment' comment.id %}" style="color:var(--accent2);font-size:0.8rem;text-decoration:none;">✏️ Edit</a>
+                        {% endif %}
+                        <a href="{% url 'delete_comment' comment.id %}" style="color:#dc2626;font-size:0.8rem;text-decoration:none;"
+                           onclick="return confirm('Delete this comment? A record will be saved.')">🗑️ Delete</a>
+                    </div>
+                </div>
+                <p style="color:#374151;margin-top:0.6rem;font-size:0.9rem;line-height:1.6;">{{ comment.text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty"><div class="empty-icon">💭</div><h3>No comments yet</h3></div>
+        {% endif %}
+
+        {% elif tab == 'solved' %}
+            {% with complaints=solved_complaints %}{% include 'complaints/_complaint_table.html' %}{% endwith %}
+        {% elif tab == 'unsolved' %}
+            {% with complaints=unsolved_complaints %}{% include 'complaints/_complaint_table.html' %}{% endwith %}
+        {% else %}
+            {% with complaints=all_complaints %}{% include 'complaints/_complaint_table.html' %}{% endwith %}
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

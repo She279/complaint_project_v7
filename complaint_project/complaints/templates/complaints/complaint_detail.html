@@ -1,0 +1,102 @@
+{% extends 'complaints/base.html' %}
+{% block title %}Complaint Detail — CampusVoice{% endblock %}
+
+{% block content %}
+<main>
+    <div style="max-width:700px;margin:0 auto;">
+        {% if authority %}
+            <a href="{% url 'authority_dashboard' %}?tab=comments" style="color:var(--muted);text-decoration:none;font-size:0.9rem;">← Back to Dashboard</a>
+        {% else %}
+            <a href="{% url 'student_dashboard' %}?tab=solved" style="color:var(--muted);text-decoration:none;font-size:0.9rem;">← Back to Dashboard</a>
+        {% endif %}
+
+        <!-- Complaint Card -->
+        <div class="card" style="margin-top:1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+                <div>
+                    <span class="badge-cat">{{ complaint.get_category_display }}</span>
+                    <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-top:0.5rem;">{{ complaint.title }}</h2>
+                    <p style="color:var(--muted);font-size:0.85rem;margin-top:0.25rem;">
+                        Filed by <strong>{{ complaint.student.first_name }} {{ complaint.student.last_name }}</strong>
+                        on {{ complaint.created_at|date:"d M Y" }}
+                    </p>
+                </div>
+                <span class="badge badge-solved">✓ Solved</span>
+            </div>
+            <p style="margin-top:1.25rem;line-height:1.7;color:#374151;">{{ complaint.description }}</p>
+            {% if complaint.proof %}
+            <div style="margin-top:1rem;">
+                <img src="{{ complaint.proof.url }}" style="max-width:100%;border-radius:8px;border:1px solid var(--border);">
+            </div>
+            {% endif %}
+            {% if complaint.resolved_by %}
+            <div style="margin-top:1rem;padding:0.75rem 1rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:0.85rem;color:#166534;">
+                ✅ Resolved by <strong>{{ complaint.resolved_by.name }}</strong> on {{ complaint.resolved_at|date:"d M Y" }}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Comments Section -->
+        <div class="card" style="margin-top:1.5rem;">
+            <h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1.25rem;">
+                💬 Comments <span style="color:var(--muted);font-size:0.9rem;font-weight:400;">({{ comments.count }})</span>
+            </h3>
+
+            {% if comments %}
+            <div style="display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem;">
+                {% for comment in comments %}
+                <div style="background:{% if comment.is_authority_comment %}#eff6ff{% else %}var(--paper){% endif %};border:1px solid {% if comment.is_authority_comment %}#bfdbfe{% else %}var(--border){% endif %};border-radius:10px;padding:1rem;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;">
+                        <strong style="font-size:0.9rem;">{{ comment.author_name }}</strong>
+                        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                            <span style="color:var(--muted);font-size:0.78rem;">{{ comment.created_at|date:"d M Y, H:i" }}</span>
+
+                            <!-- Edit: own comment only -->
+                            {% if authority and comment.is_authority_comment and comment.authority.id == authority.id %}
+                                <a href="{% url 'edit_comment' comment.id %}" style="color:var(--accent2);font-size:0.8rem;text-decoration:none;">✏️ Edit</a>
+                            {% elif student and comment.student and comment.student.id == student.id %}
+                                <a href="{% url 'edit_comment' comment.id %}" style="color:var(--accent2);font-size:0.8rem;text-decoration:none;">✏️ Edit</a>
+                            {% endif %}
+
+                            <!-- Delete: authority deletes any, student deletes own -->
+                            {% if authority %}
+                                <a href="{% url 'delete_comment' comment.id %}"
+                                   style="color:#dc2626;font-size:0.8rem;text-decoration:none;"
+                                   onclick="return confirm('Delete this comment?')">🗑️ Delete</a>
+                            {% elif student and comment.student and comment.student.id == student.id %}
+                                <a href="{% url 'delete_comment' comment.id %}"
+                                   style="color:#dc2626;font-size:0.8rem;text-decoration:none;"
+                                   onclick="return confirm('Delete your comment?')">🗑️ Delete</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <p style="color:#374151;font-size:0.9rem;line-height:1.6;margin:0.5rem 0 0 0;">{{ comment.text }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="text-align:center;padding:1.5rem;color:var(--muted);">
+                <div style="font-size:2rem;">💭</div>
+                <p style="margin-top:0.5rem;">No comments yet. Be the first!</p>
+            </div>
+            {% endif %}
+
+            <!-- Post Comment -->
+            <div style="border-top:1px solid var(--border);padding-top:1.25rem;">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>{% if authority %}Reply as Authority{% else %}Add a Comment{% endif %}</label>
+                        <textarea name="comment" rows="3"
+                            placeholder="{% if authority %}Write your official reply...{% else %}Share your thoughts...{% endif %}"
+                            required></textarea>
+                    </div>
+                    <button type="submit" class="btn {% if authority %}btn-accent{% else %}btn-primary{% endif %}">
+                        {% if authority %}📨 Post Reply{% else %}💬 Post Comment{% endif %} →
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

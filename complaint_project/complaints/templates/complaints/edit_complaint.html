@@ -1,0 +1,49 @@
+{% extends 'complaints/base.html' %}
+{% block title %}Edit Complaint — CampusVoice{% endblock %}
+{% block content %}
+<main>
+    <div style="max-width:640px;margin:0 auto;">
+        <div class="page-header">
+            <a href="{% url 'student_dashboard' %}" style="color:var(--muted);text-decoration:none;font-size:0.9rem;">← Back</a>
+            <h1 style="margin-top:0.5rem;">✏️ Edit Complaint</h1>
+        </div>
+        <div class="card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" value="{{ complaint.title }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" required>
+                        {% for val, display in categories %}
+                            <option value="{{ val }}" {% if complaint.category == val %}selected{% endif %}>{{ display }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" required>{{ complaint.description }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Photo <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+                    {% if complaint.proof %}
+                    <img src="{{ complaint.proof.url }}" style="max-width:200px;border-radius:8px;margin-bottom:0.75rem;display:block;">
+                    {% endif %}
+                    <div class="file-input-wrap" onclick="document.getElementById('proofInput').click()">
+                        <div style="font-size:2rem;">📸</div>
+                        <p id="fileName">Click to upload new photo</p>
+                        <input type="file" id="proofInput" name="proof" accept="image/*"
+                               onchange="document.getElementById('fileName').textContent = this.files[0]?.name">
+                    </div>
+                </div>
+                <div style="display:flex;gap:1rem;justify-content:flex-end;margin-top:1.5rem;">
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusVoice{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink: #0f1117;
+            --paper: #f5f3ee;
+            --accent: #e85d26;
+            --accent2: #2563eb;
+            --muted: #6b7280;
+            --card: #ffffff;
+            --border: #e5e2db;
+            --success: #16a34a;
+            --pending: #d97706;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 20% 50%, rgba(232,93,38,0.05) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 20%, rgba(37,99,235,0.05) 0%, transparent 50%);
+        }
+
+        /* NAV */
+        nav {
+            background: var(--ink);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-brand span { color: var(--accent); }
+
+        .nav-links { display: flex; gap: 1rem; align-items: center; }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: #fff; }
+
+        .btn-nav {
+            background: var(--accent);
+            color: #fff !important;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600 !important;
+        }
+
+        /* MAIN */
+        main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        /* CARDS */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        /* FORMS */
+        .form-group { margin-bottom: 1.25rem; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+
+        input[type=text], input[type=email], input[type=password],
+        textarea, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: var(--ink);
+            background: var(--paper);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent2);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        textarea { resize: vertical; min-height: 120px; }
+
+        .file-input-wrap {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .file-input-wrap:hover { border-color: var(--accent2); }
+        .file-input-wrap input { display: none; }
+        .file-input-wrap p { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.75rem;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary { background: var(--ink); color: #fff; }
+        .btn-primary:hover { background: #1f2937; transform: translateY(-1px); }
+
+        .btn-accent { background: var(--accent); color: #fff; }
+        .btn-accent:hover { background: #c94f1e; transform: translateY(-1px); }
+
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { background: #15803d; }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--ink);
+            border: 1.5px solid var(--border);
+        }
+
+        .btn-outline:hover { border-color: var(--ink); background: var(--paper); }
+
+        .btn-sm { padding: 0.45rem 1rem; font-size: 0.85rem; }
+
+        /* ALERTS */
+        .messages { margin-bottom: 1.5rem; }
+
+        .alert {
+            padding: 0.85rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .alert-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 0.25rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--muted);
+            text-decoration: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .tab:hover { color: var(--ink); }
+        .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-solved { background: #dcfce7; color: #15803d; }
+        .badge-pending { background: #fef9c3; color: #a16207; }
+
+        .badge-cat {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* TABLE */
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            border-bottom: 2px solid var(--border);
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--paper); }
+
+        /* PAGE HEADER */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .page-header p { color: var(--muted); margin-top: 0.25rem; }
+
+        /* STATS ROW */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-card .num {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-card .lbl {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 0.3rem;
+        }
+
+        .stat-card.accent { border-left: 4px solid var(--accent); }
+        .stat-card.blue { border-left: 4px solid var(--accent2); }
+        .stat-card.green { border-left: 4px solid var(--success); }
+
+        /* EMPTY STATE */
+        .empty {
+            text-align: center;
+            padding: 3rem;
+            color: var(--muted);
+        }
+
+        .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .empty h3 { font-family: 'Syne', sans-serif; color: var(--ink); margin-bottom: 0.5rem; }
+
+        /* AUTH PAGE */
+        .auth-wrap {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+        }
+
+        .auth-card h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-card .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .auth-card .link-row {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .auth-card .link-row a { color: var(--accent2); font-weight: 600; text-decoration: none; }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* Proof image */
+        .proof-thumb {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 640px) {
+            .stats-row { grid-template-columns: 1fr; }
+            table { font-size: 0.8rem; }
+            th, td { padding: 0.6rem; }
+        }
+
+        /* USER BADGE IN NAV */
+        .nav-user-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 8px;
+            margin-right: 0.5rem;
+        }
+        .student-badge {
+            background: rgba(37,99,235,0.15);
+            border: 1px solid rgba(37,99,235,0.3);
+        }
+        .authority-badge {
+            background: rgba(232,93,38,0.15);
+            border: 1px solid rgba(232,93,38,0.3);
+        }
+        .nav-user-icon { font-size: 1.2rem; }
+        .nav-user-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .nav-user-role {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: rgba(255,255,255,0.5);
+        }
+        .nav-user-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Language Selector */
+        .lang-selector {
+            position: relative;
+            margin-right: 0.75rem;
+        }
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.75rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .lang-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .lang-btn .lang-icon {
+            font-size: 1rem;
+        }
+        .lang-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            min-width: 180px;
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+        }
+        .lang-dropdown.show {
+            display: block;
+            animation: fadeIn 0.15s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .lang-dropdown-header {
+            padding: 0.75rem 1rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6b7280;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .lang-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            color: #374151;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+        .lang-option:hover {
+            background: #f3f4f6;
+        }
+        .lang-option.active {
+            background: #fff7ed;
+            color: #ea580c;
+            font-weight: 600;
+        }
+        .lang-option .lang-flag {
+            font-size: 1.1rem;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav>
+    <a href="{% url 'home' %}" class="nav-brand">Campus<span>Voice</span></a>
+    <div class="nav-links">
+        <!-- Language Selector -->
+        <div class="lang-selector">
+            <button class="lang-btn" onclick="toggleLangDropdown()" id="langBtn">
+                <span class="lang-icon">🌐</span>
+                <span id="currentLang">English</span>
+                <span>▾</span>
+            </button>
+            <div class="lang-dropdown" id="langDropdown">
+                <div class="lang-dropdown-header">Select Language</div>
+                <button class="lang-option active" onclick="setLanguage('en', 'English', '🇬🇧')">
+                    <span class="lang-flag">🇬🇧</span> English
+                </button>
+                <button class="lang-option" onclick="setLanguage('hi', 'हिंदी', '🇮🇳')">
+                    <span class="lang-flag">🇮🇳</span> हिंदी (Hindi)
+                </button>
+                <button class="lang-option" onclick="setLanguage('ta', 'தமிழ்', '🇮🇳')">
+                    <span class="lang-flag">🇮🇳</span> தமிழ் (Tamil)
+                </button>
+                <button class="lang-option" onclick="setLanguage('te', 'తెలుగు', '🇮🇳')">
+                    <span class="lang-flag">🇮🇳</span> తెలుగు (Telugu)
+                </button>
+                <button class="lang-option" onclick="setLanguage('ml', 'മലയാളം', '🇮🇳')">
+                    <span class="lang-flag">🇮🇳</span> മലയാളം (Malayalam)
+                </button>
+                <button class="lang-option" onclick="setLanguage('kn', 'ಕನ್ನಡ', '🇮🇳')">
+                    <span class="lang-flag">🇮🇳</span> ಕನ್ನಡ (Kannada)
+                </button>
+                <button class="lang-option" onclick="setLanguage('bn', 'বাংলা', '🇮🇳')">
+                    <span class="lang-flag">🇮🇳</span> বাংলা (Bengali)
+                </button>
+                <button class="lang-option" onclick="setLanguage('mr', 'मराठी', '🇮🇳')">
+                    <span class="lang-flag">🇮🇳</span> मराठी (Marathi)
+                </button>
+                <button class="lang-option" onclick="setLanguage('fr', 'Français', '🇫🇷')">
+                    <span class="lang-flag">🇫🇷</span> Français (French)
+                </button>
+                <button class="lang-option" onclick="setLanguage('es', 'Español', '🇪🇸')">
+                    <span class="lang-flag">🇪🇸</span> Español (Spanish)
+                </button>
+            </div>
+        </div>
+
+        {% if request.session.student_id %}
+            <div class="nav-user-badge student-badge">
+                <span class="nav-user-icon">🎓</span>
+                <div class="nav-user-info">
+                    <span class="nav-user-role" data-translate="student">Student</span>
+                    <span class="nav-user-name">{{ request.session.student_name }}</span>
+                </div>
+            </div>
+            <a href="{% url 'student_dashboard' %}" data-translate="dashboard">Dashboard</a>
+            <a href="{% url 'file_complaint' %}" data-translate="fileComplaint">File Complaint</a>
+            <a href="{% url 'student_settings' %}"><span>⚙️</span> <span data-translate="settings">Settings</span></a>
+            <a href="{% url 'student_logout' %}" class="btn-nav" data-translate="logout">Logout</a>
+        {% elif request.session.authority_id %}
+            <div class="nav-user-badge authority-badge">
+                <span class="nav-user-icon">🏛️</span>
+                <div class="nav-user-info">
+                    <span class="nav-user-role" data-translate="authority">Authority</span>
+                    <span class="nav-user-name">{{ request.session.authority_name }}</span>
+                </div>
+            </div>
+            <a href="{% url 'authority_dashboard' %}" data-translate="dashboard">Dashboard</a>
+            <a href="{% url 'authority_logout' %}" class="btn-nav" data-translate="logout">Logout</a>
+        {% else %}
+            <a href="{% url 'student_login' %}" data-translate="studentLogin">Student Login</a>
+            <a href="{% url 'authority_login' %}" data-translate="authorityLogin">Authority Login</a>
+            <a href="{% url 'student_signup' %}" class="btn-nav" data-translate="signUp">Sign Up</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="messages">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+
+{% block content %}{% endblock %}
+
+<script>
+// Translation Dictionary
+const translations = {
+    en: {
+        dashboard: 'Dashboard',
+        fileComplaint: 'File Complaint',
+        settings: 'Settings',
+        logout: 'Logout',
+        login: 'Login',
+        signUp: 'Sign Up',
+        student: 'Student',
+        authority: 'Authority',
+        studentLogin: 'Student Login',
+        authorityLogin: 'Authority Login',
+        totalComplaints: 'Total Campus Complaints',
+        solved: 'Solved',
+        pending: 'Pending',
+        all: 'All',
+        title: 'Title',
+        category: 'Category',
+        status: 'Status',
+        proof: 'Proof',
+        filedOn: 'Filed On',
+        actions: 'Actions',
+        edit: 'Edit',
+        delete: 'Delete',
+        markSolved: 'Mark Solved',
+        comments: 'Comments',
+        report: 'Report',
+        welcome: 'Welcome',
+        createAccount: 'Create Account',
+        email: 'Email Address',
+        password: 'Password',
+        firstName: 'First Name',
+        lastName: 'Last Name',
+        submit: 'Submit',
+        save: 'Save Changes',
+        appearance: 'Appearance',
+        privacy: 'Privacy',
+        notifications: 'Notifications',
+        profile: 'Profile',
+        security: 'Security',
+        selectLanguage: 'Select Language',
+        campusComplaintPortal: 'Campus Complaint Portal',
+        heroTitle1: 'Your voice',
+        heroTitle2: 'deserves',
+        heroTitle3: 'to be heard',
+        heroDesc: 'File complaints about campus issues, track their status, and let authorities resolve them — all in one place.',
+        getStartedStudent: 'Get Started as Student',
+        authorityPortal: 'Authority Portal',
+        studentPortal: 'Student Portal',
+        studentPortalDesc: 'File complaints with photo proof, track status in real-time across All, Solved, and Unsolved tabs.',
+        authorityPortalDesc: 'Review all incoming complaints, mark them as solved, and keep students updated on progress.',
+        unsolved: 'Unsolved'
+    },
+    hi: {
+        dashboard: 'डैशबोर्ड',
+        fileComplaint: 'शिकायत दर्ज करें',
+        settings: 'सेटिंग्स',
+        logout: 'लॉगआउट',
+        login: 'लॉगिन',
+        signUp: 'साइन अप',
+        student: 'छात्र',
+        authority: 'प्राधिकारी',
+        studentLogin: 'छात्र लॉगिन',
+        authorityLogin: 'प्राधिकारी लॉगिन',
+        totalComplaints: 'कुल कैंपस शिकायतें',
+        solved: 'हल हो गया',
+        pending: 'लंबित',
+        all: 'सभी',
+        title: 'शीर्षक',
+        category: 'श्रेणी',
+        status: 'स्थिति',
+        proof: 'प्रमाण',
+        filedOn: 'दर्ज तिथि',
+        actions: 'कार्रवाई',
+        edit: 'संपादित करें',
+        delete: 'हटाएं',
+        markSolved: 'हल के रूप में चिह्नित करें',
+        comments: 'टिप्पणियाँ',
+        report: 'रिपोर्ट',
+        welcome: 'स्वागत है',
+        createAccount: 'खाता बनाएं',
+        email: 'ईमेल पता',
+        password: 'पासवर्ड',
+        firstName: 'पहला नाम',
+        lastName: 'अंतिम नाम',
+        submit: 'जमा करें',
+        save: 'परिवर्तन सहेजें',
+        appearance: 'दिखावट',
+        privacy: 'गोपनीयता',
+        notifications: 'सूचनाएं',
+        profile: 'प्रोफ़ाइल',
+        security: 'सुरक्षा',
+        selectLanguage: 'भाषा चुनें',
+        campusComplaintPortal: 'कैंपस शिकायत पोर्टल',
+        heroTitle1: 'आपकी आवाज़',
+        heroTitle2: 'सुनी जानी',
+        heroTitle3: 'चाहिए',
+        heroDesc: 'कैंपस की समस्याओं के बारे में शिकायत दर्ज करें, उनकी स्थिति ट्रैक करें, और अधिकारियों को उन्हें हल करने दें — सब एक ही जगह।',
+        getStartedStudent: 'छात्र के रूप में शुरू करें',
+        authorityPortal: 'प्राधिकारी पोर्टल',
+        studentPortal: 'छात्र पोर्टल',
+        studentPortalDesc: 'फोटो प्रमाण के साथ शिकायत दर्ज करें, सभी, हल और अनसुलझे टैब में रीयल-टाइम में स्थिति ट्रैक करें।',
+        authorityPortalDesc: 'सभी आने वाली शिकायतों की समीक्षा करें, उन्हें हल के रूप में चिह्नित करें, और छात्रों को प्रगति से अपडेट रखें।',
+        unsolved: 'अनसुलझा'
+    },
+    ta: {
+        dashboard: 'டாஷ்போர்டு',
+        fileComplaint: 'புகார் பதிவு',
+        settings: 'அமைப்புகள்',
+        logout: 'வெளியேறு',
+        login: 'உள்நுழை',
+        signUp: 'பதிவு செய்',
+        student: 'மாணவர்',
+        authority: 'அதிகாரி',
+        studentLogin: 'மாணவர் உள்நுழைவு',
+        authorityLogin: 'அதிகாரி உள்நுழைவு',
+        totalComplaints: 'மொத்த வளாக புகார்கள்',
+        solved: 'தீர்க்கப்பட்டது',
+        pending: 'நிலுவையில்',
+        all: 'அனைத்து',
+        title: 'தலைப்பு',
+        category: 'வகை',
+        status: 'நிலை',
+        proof: 'ஆதாரம்',
+        filedOn: 'பதிவு தேதி',
+        actions: 'செயல்கள்',
+        edit: 'திருத்து',
+        delete: 'நீக்கு',
+        markSolved: 'தீர்க்கப்பட்டதாக',
+        comments: 'கருத்துகள்',
+        report: 'புகார்',
+        welcome: 'வரவேற்பு',
+        createAccount: 'கணக்கை உருவாக்கு',
+        email: 'மின்னஞ்சல்',
+        password: 'கடவுச்சொல்',
+        firstName: 'முதல் பெயர்',
+        lastName: 'கடைசி பெயர்',
+        submit: 'சமர்ப்பி',
+        save: 'சேமி',
+        appearance: 'தோற்றம்',
+        privacy: 'தனியுரிமை',
+        notifications: 'அறிவிப்புகள்',
+        profile: 'சுயவிவரம்',
+        security: 'பாதுகாப்பு',
+        selectLanguage: 'மொழி தேர்வு',
+        campusComplaintPortal: 'வளாக புகார் போர்டல்',
+        heroTitle1: 'உங்கள் குரல்',
+        heroTitle2: 'கேட்கப்பட',
+        heroTitle3: 'வேண்டும்',
+        heroDesc: 'வளாக பிரச்சினைகள் பற்றி புகார் பதிவு செய்யுங்கள், நிலையை கண்காணியுங்கள், அதிகாரிகள் தீர்க்கட்டும் — அனைத்தும் ஒரே இடத்தில்.',
+        getStartedStudent: 'மாணவராக தொடங்கு',
+        authorityPortal: 'அதிகாரி போர்டல்',
+        studentPortal: 'மாணவர் போர்டல்',
+        studentPortalDesc: 'புகைப்பட ஆதாரத்துடன் புகார் பதிவு செய்யுங்கள், அனைத்து, தீர்க்கப்பட்ட மற்றும் தீர்க்கப்படாத தாவல்களில் நிலையை நேரடியாக கண்காணியுங்கள்.',
+        authorityPortalDesc: 'அனைத்து வரும் புகார்களையும் மதிப்பாய்வு செய்யுங்கள், தீர்க்கப்பட்டதாக குறிக்கவும், மாணவர்களுக்கு முன்னேற்றத்தை புதுப்பிக்கவும்.',
+        unsolved: 'தீர்க்கப்படாதவை'
+    },
+    te: {
+        dashboard: 'డాష్‌బోర్డ్',
+        fileComplaint: 'ఫిర్యాదు చేయండి',
+        settings: 'సెట్టింగ్‌లు',
+        logout: 'లాగ్‌అవుట్',
+        login: 'లాగిన్',
+        signUp: 'సైన్ అప్',
+        student: 'విద్యార్థి',
+        authority: 'అధికారి',
+        studentLogin: 'విద్యార్థి లాగిన్',
+        authorityLogin: 'అధికారి లాగిన్',
+        totalComplaints: 'మొత్తం క్యాంపస్ ఫిర్యాదులు',
+        solved: 'పరిష్కరించబడింది',
+        pending: 'పెండింగ్',
+        all: 'అన్ని',
+        title: 'శీర్షిక',
+        category: 'వర్గం',
+        status: 'స్థితి',
+        proof: 'రుజువు',
+        filedOn: 'దాఖలు తేదీ',
+        actions: 'చర్యలు',
+        edit: 'సవరించు',
+        delete: 'తొలగించు',
+        markSolved: 'పరిష్కరించినట్లు',
+        comments: 'వ్యాఖ్యలు',
+        report: 'నివేదిక',
+        welcome: 'స్వాగతం',
+        createAccount: 'ఖాతా సృష్టించండి',
+        email: 'ఇమెయిల్',
+        password: 'పాస్‌వర్డ్',
+        firstName: 'మొదటి పేరు',
+        lastName: 'చివరి పేరు',
+        submit: 'సమర్పించు',
+        save: 'సేవ్',
+        appearance: 'రూపం',
+        privacy: 'గోప్యత',
+        notifications: 'నోటిఫికేషన్లు',
+        profile: 'ప్రొఫైల్',
+        security: 'భద్రత',
+        selectLanguage: 'భాష ఎంచుకోండి',
+        campusComplaintPortal: 'క్యాంపస్ ఫిర్యాదు పోర్టల్',
+        heroTitle1: 'మీ గొంతు',
+        heroTitle2: 'వినబడాలి',
+        heroTitle3: 'అనేది',
+        heroDesc: 'క్యాంపస్ సమస్యల గురించి ఫిర్యాదు చేయండి, స్థితిని ట్రాక్ చేయండి, అధికారులు పరిష్కరించనివ్వండి — అన్నీ ఒకే చోట.',
+        getStartedStudent: 'విద్యార్థిగా ప్రారంభించండి',
+        authorityPortal: 'అధికారి పోర్టల్',
+        studentPortal: 'విద్యార్థి పోర్టల్',
+        studentPortalDesc: 'ఫోటో రుజువుతో ఫిర్యాదు దాఖలు చేయండి, అన్ని, పరిష్కరించిన మరియు పరిష్కరించని ట్యాబ్‌లలో స్థితిని రియల్-టైమ్‌లో ట్రాక్ చేయండి.',
+        authorityPortalDesc: 'అన్ని వచ్చే ఫిర్యాదులను సమీక్షించండి, పరిష్కరించినట్లు గుర్తించండి, విద్యార్థులకు పురోగతి తెలియజేయండి.',
+        unsolved: 'పరిష్కారం కాని'
+    },
+    ml: {
+        dashboard: 'ഡാഷ്ബോർഡ്',
+        fileComplaint: 'പരാതി നൽകുക',
+        settings: 'ക്രമീകരണങ്ങൾ',
+        logout: 'ലോഗൗട്ട്',
+        login: 'ലോഗിൻ',
+        signUp: 'സൈൻ അപ്പ്',
+        student: 'വിദ്യാർത്ഥി',
+        authority: 'അധികാരി',
+        studentLogin: 'വിദ്യാർത്ഥി ലോഗിൻ',
+        authorityLogin: 'അധികാരി ലോഗിൻ',
+        totalComplaints: 'ആകെ ക്യാമ്പസ് പരാതികൾ',
+        solved: 'പരിഹരിച്ചു',
+        pending: 'തീർപ്പാക്കാത്ത',
+        all: 'എല്ലാം',
+        title: 'തലക്കെട്ട്',
+        category: 'വിഭാഗം',
+        status: 'സ്ഥിതി',
+        proof: 'തെളിവ്',
+        filedOn: 'സമർപ്പിച്ച തീയതി',
+        actions: 'പ്രവർത്തനങ്ങൾ',
+        edit: 'എഡിറ്റ്',
+        delete: 'ഇല്ലാതാക്കുക',
+        markSolved: 'പരിഹരിച്ചതായി',
+        comments: 'അഭിപ്രായങ്ങൾ',
+        report: 'റിപ്പോർട്ട്',
+        welcome: 'സ്വാഗതം',
+        createAccount: 'അക്കൗണ്ട് സൃഷ്ടിക്കുക',
+        email: 'ഇമെയിൽ',
+        password: 'പാസ്‌വേഡ്',
+        firstName: 'ആദ്യ പേര്',
+        lastName: 'അവസാന പേര്',
+        submit: 'സമർപ്പിക്കുക',
+        save: 'സേവ്',
+        appearance: 'രൂപം',
+        privacy: 'സ്വകാര്യത',
+        notifications: 'അറിയിപ്പുകൾ',
+        profile: 'പ്രൊഫൈൽ',
+        security: 'സുരക്ഷ',
+        selectLanguage: 'ഭാഷ തിരഞ്ഞെടുക്കുക',
+        campusComplaintPortal: 'ക്യാമ്പസ് പരാതി പോർട്ടൽ',
+        heroTitle1: 'നിങ്ങളുടെ സ്വരം',
+        heroTitle2: 'കേൾക്കണം',
+        heroTitle3: 'അർഹിക്കുന്നു',
+        heroDesc: 'ക്യാമ്പസ് പ്രശ്നങ്ങളെക്കുറിച്ച് പരാതി നൽകുക, സ്ഥിതി ട്രാക്ക് ചെയ്യുക, അധികാരികൾ പരിഹരിക്കട്ടെ — എല്ലാം ഒരേ സ്ഥലത്ത്.',
+        getStartedStudent: 'വിദ്യാർത്ഥിയായി തുടങ്ങുക',
+        authorityPortal: 'അധികാരി പോർട്ടൽ',
+        studentPortal: 'വിദ്യാർത്ഥി പോർട്ടൽ',
+        studentPortalDesc: 'ഫോട്ടോ തെളിവോടെ പരാതി നൽകുക, എല്ലാം, പരിഹരിച്ച, പരിഹരിക്കാത്ത ടാബുകളിൽ നേരിട്ട് സ്ഥിതി ട്രാക്ക് ചെയ്യുക.',
+        authorityPortalDesc: 'എല്ലാ പരാതികളും പരിശോധിക്കുക, പരിഹരിച്ചതായി ഗുര്ത് വയ്ക്കുക, വിദ്യാർത്ഥികളെ പുരോഗതി അറിയിക്കുക.',
+        unsolved: 'പരിഹരിക്കാത്ത'
+    },
+    kn: {
+        dashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
+        fileComplaint: 'ದೂರು ಸಲ್ಲಿಸಿ',
+        settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+        logout: 'ಲಾಗ್‌ಔಟ್',
+        login: 'ಲಾಗಿನ್',
+        signUp: 'ಸೈನ್ ಅಪ್',
+        student: 'ವಿದ್ಯಾರ್ಥಿ',
+        authority: 'ಅಧಿಕಾರಿ',
+        studentLogin: 'ವಿದ್ಯಾರ್ಥಿ ಲಾಗಿನ್',
+        authorityLogin: 'ಅಧಿಕಾರಿ ಲಾಗಿನ್',
+        totalComplaints: 'ಒಟ್ಟು ಕ್ಯಾಂಪಸ್ ದೂರುಗಳು',
+        solved: 'ಪರಿಹರಿಸಲಾಗಿದೆ',
+        pending: 'ಬಾಕಿ',
+        all: 'ಎಲ್ಲಾ',
+        title: 'ಶೀರ್ಷಿಕೆ',
+        category: 'ವರ್ಗ',
+        status: 'ಸ್ಥಿತಿ',
+        proof: 'ಪುರಾವೆ',
+        filedOn: 'ಸಲ್ಲಿಸಿದ ದಿನಾಂಕ',
+        actions: 'ಕ್ರಮಗಳು',
+        edit: 'ಸಂಪಾದಿಸಿ',
+        delete: 'ಅಳಿಸು',
+        markSolved: 'ಪರಿಹರಿಸಲಾಗಿದೆ',
+        comments: 'ಕಾಮೆಂಟ್‌ಗಳು',
+        report: 'ವರದಿ',
+        welcome: 'ಸ್ವಾಗತ',
+        createAccount: 'ಖಾತೆ ರಚಿಸಿ',
+        email: 'ಇಮೇಲ್',
+        password: 'ಪಾಸ್‌ವರ್ಡ್',
+        firstName: 'ಮೊದಲ ಹೆಸರು',
+        lastName: 'ಕೊನೆಯ ಹೆಸರು',
+        submit: 'ಸಲ್ಲಿಸು',
+        save: 'ಉಳಿಸಿ',
+        appearance: 'ನೋಟ',
+        privacy: 'ಗೌಪ್ಯತೆ',
+        notifications: 'ಅಧಿಸೂಚನೆಗಳು',
+        profile: 'ಪ್ರೊಫೈಲ್',
+        security: 'ಭದ್ರತೆ',
+        selectLanguage: 'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ',
+        campusComplaintPortal: 'ಕ್ಯಾಂಪಸ್ ದೂರು ಪೋರ್ಟಲ್',
+        heroTitle1: 'ನಿಮ್ಮ ಧ್ವನಿ',
+        heroTitle2: 'ಕೇಳಲು',
+        heroTitle3: 'ಅರ್ಹ',
+        heroDesc: 'ಕ್ಯಾಂಪಸ್ ಸಮಸ್ಯೆಗಳ ಬಗ್ಗೆ ದೂರು ಸಲ್ಲಿಸಿ, ಸ್ಥಿತಿಯನ್ನು ಟ್ರಾಕ್ ಮಾಡಿ, ಅಧಿಕಾರಿಗಳು ಪರಿಹರಿಸಲಿ — ಎಲ್ಲವೂ ಒಂದೇ ಕಡೆ.',
+        getStartedStudent: 'ವಿದ್ಯಾರ್ಥಿಯಾಗಿ ಪ್ರಾರಂಭಿಸಿ',
+        authorityPortal: 'ಅಧಿಕಾರಿ ಪೋರ್ಟಲ್',
+        studentPortal: 'ವಿದ್ಯಾರ್ಥಿ ಪೋರ್ಟಲ್',
+        studentPortalDesc: 'ಫೋಟೋ ಪುರಾವೆಯೊಂದಿಗೆ ದೂರು ಸಲ್ಲಿಸಿ, ಎಲ್ಲಾ, ಪರಿಹರಿಸಿದ ಮತ್ತು ಪರಿಹರಿಸದ ಟ್ಯಾಬ್‌ಗಳಲ್ಲಿ ರಿಯಲ್-ಟೈಮ್‌ನಲ್ಲಿ ಸ್ಥಿತಿ ಟ್ರಾಕ್ ಮಾಡಿ.',
+        authorityPortalDesc: 'ಎಲ್ಲಾ ದೂರುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, ಪರಿಹರಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ, ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಪ್ರಗತಿ ತಿಳಿಸಿ.',
+        unsolved: 'ಪರಿಹರಿಸದ'
+    },
+    bn: {
+        dashboard: 'ড্যাশবোর্ড',
+        fileComplaint: 'অভিযোগ দায়ের করুন',
+        settings: 'সেটিংস',
+        logout: 'লগআউট',
+        login: 'লগইন',
+        signUp: 'সাইন আপ',
+        student: 'ছাত্র',
+        authority: 'কর্তৃপক্ষ',
+        studentLogin: 'ছাত্র লগইন',
+        authorityLogin: 'কর্তৃপক্ষ লগইন',
+        totalComplaints: 'মোট ক্যাম্পাস অভিযোগ',
+        solved: 'সমাধান হয়েছে',
+        pending: 'মুলতুবি',
+        all: 'সব',
+        title: 'শিরোনাম',
+        category: 'বিভাগ',
+        status: 'অবস্থা',
+        proof: 'প্রমাণ',
+        filedOn: 'দায়ের তারিখ',
+        actions: 'কর্ম',
+        edit: 'সম্পাদনা',
+        delete: 'মুছুন',
+        markSolved: 'সমাধান হিসাবে',
+        comments: 'মন্তব্য',
+        report: 'রিপোর্ট',
+        welcome: 'স্বাগতম',
+        createAccount: 'অ্যাকাউন্ট তৈরি করুন',
+        email: 'ইমেইল',
+        password: 'পাসওয়ার্ড',
+        firstName: 'প্রথম নাম',
+        lastName: 'শেষ নাম',
+        submit: 'জমা দিন',
+        save: 'সংরক্ষণ করুন',
+        appearance: 'চেহারা',
+        privacy: 'গোপনীয়তা',
+        notifications: 'বিজ্ঞপ্তি',
+        profile: 'প্রোফাইল',
+        security: 'নিরাপত্তা',
+        selectLanguage: 'ভাষা নির্বাচন করুন',
+        campusComplaintPortal: 'ক্যাম্পাস অভিযোগ পোর্টাল',
+        heroTitle1: 'আপনার কন্ঠস্বর',
+        heroTitle2: 'শোনা',
+        heroTitle3: 'উচিত',
+        heroDesc: 'ক্যাম্পাস সমস্যা সম্পর্কে অভিযোগ জানান, স্থিতি ট্র্যাক করুন, কর্তৃপক্ষকে সমাধান করতে দিন — সব এক জায়গায়।',
+        getStartedStudent: 'ছাত্র হিসাবে শুরু করুন',
+        authorityPortal: 'কর্তৃপক্ষ পোর্টাল',
+        studentPortal: 'ছাত্র পোর্টাল',
+        studentPortalDesc: 'ফটো প্রমাণ সহ অভিযোগ জানান, সব, সমাধান এবং অসমাধান ট্যাবে রিয়েল-টাইমে স্থিতি ট্র্যাক করুন।',
+        authorityPortalDesc: 'সব আগত অভিযোগ পর্যালোচনা করুন, সমাধান হিসাবে চিহ্নিত করুন, ছাত্রদের অগ্রগতি জানান।',
+        unsolved: 'অসমাধান'
+    },
+    mr: {
+        dashboard: 'डॅशबोर्ड',
+        fileComplaint: 'तक्रार नोंदवा',
+        settings: 'सेटिंग्ज',
+        logout: 'लॉगआउट',
+        login: 'लॉगिन',
+        signUp: 'साइन अप',
+        student: 'विद्यार्थी',
+        authority: 'प्राधिकरण',
+        studentLogin: 'विद्यार्थी लॉगिन',
+        authorityLogin: 'प्राधिकरण लॉगिन',
+        totalComplaints: 'एकूण कॅम्पस तक्रारी',
+        solved: 'सोडवले',
+        pending: 'प्रलंबित',
+        all: 'सर्व',
+        title: 'शीर्षक',
+        category: 'श्रेणी',
+        status: 'स्थिती',
+        proof: 'पुरावा',
+        filedOn: 'दाखल तारीख',
+        actions: 'क्रिया',
+        edit: 'संपादित करा',
+        delete: 'हटवा',
+        markSolved: 'सोडवले म्हणून',
+        comments: 'टिप्पण्या',
+        report: 'अहवाल',
+        welcome: 'स्वागत',
+        createAccount: 'खाते तयार करा',
+        email: 'ईमेल',
+        password: 'पासवर्ड',
+        firstName: 'पहिले नाव',
+        lastName: 'आडनाव',
+        submit: 'सबमिट करा',
+        save: 'जतन करा',
+        appearance: 'देखावा',
+        privacy: 'गोपनीयता',
+        notifications: 'सूचना',
+        profile: 'प्रोफाइल',
+        security: 'सुरक्षा',
+        selectLanguage: 'भाषा निवडा',
+        campusComplaintPortal: 'कॅम्पस तक्रार पोर्टल',
+        heroTitle1: 'तुमचा आवाज',
+        heroTitle2: 'ऐकला',
+        heroTitle3: 'जायला हवा',
+        heroDesc: 'कॅम्पस समस्यांबद्दल तक्रार नोंदवा, स्थिती ट्रॅक करा, प्राधिकरणाला सोडवू द्या — सर्व एकाच ठिकाणी.',
+        getStartedStudent: 'विद्यार्थी म्हणून सुरुवात करा',
+        authorityPortal: 'प्राधिकरण पोर्टल',
+        studentPortal: 'विद्यार्थी पोर्टल',
+        studentPortalDesc: 'फोटो पुराव्यासह तक्रार नोंदवा, सर्व, सोडवलेले आणि न सोडवलेले टॅबमध्ये रिअल-टाइम स्थिती ट्रॅक करा.',
+        authorityPortalDesc: 'सर्व येणाऱ्या तक्रारींचे पुनरावलोकन करा, सोडवलेले म्हणून चिन्हांकित करा, विद्यार्थ्यांना प्रगती कळवा.',
+        unsolved: 'न सोडवलेले'
+    },
+    fr: {
+        dashboard: 'Tableau de bord',
+        fileComplaint: 'Déposer une plainte',
+        settings: 'Paramètres',
+        logout: 'Déconnexion',
+        login: 'Connexion',
+        signUp: 'S\'inscrire',
+        student: 'Étudiant',
+        authority: 'Autorité',
+        studentLogin: 'Connexion étudiant',
+        authorityLogin: 'Connexion autorité',
+        totalComplaints: 'Total des plaintes du campus',
+        solved: 'Résolu',
+        pending: 'En attente',
+        all: 'Tous',
+        title: 'Titre',
+        category: 'Catégorie',
+        status: 'Statut',
+        proof: 'Preuve',
+        filedOn: 'Déposé le',
+        actions: 'Actions',
+        edit: 'Modifier',
+        delete: 'Supprimer',
+        markSolved: 'Marquer résolu',
+        comments: 'Commentaires',
+        report: 'Signaler',
+        welcome: 'Bienvenue',
+        createAccount: 'Créer un compte',
+        email: 'Adresse e-mail',
+        password: 'Mot de passe',
+        firstName: 'Prénom',
+        lastName: 'Nom',
+        submit: 'Soumettre',
+        save: 'Sauvegarder',
+        appearance: 'Apparence',
+        privacy: 'Confidentialité',
+        notifications: 'Notifications',
+        profile: 'Profil',
+        security: 'Sécurité',
+        selectLanguage: 'Choisir la langue',
+        campusComplaintPortal: 'Portail des plaintes du campus',
+        heroTitle1: 'Votre voix',
+        heroTitle2: 'mérite',
+        heroTitle3: 'd\'être entendue',
+        heroDesc: 'Déposez des plaintes concernant les problèmes du campus, suivez leur statut et laissez les autorités les résoudre — le tout en un seul endroit.',
+        getStartedStudent: 'Commencer en tant qu\'étudiant',
+        authorityPortal: 'Portail autorité',
+        studentPortal: 'Portail étudiant',
+        studentPortalDesc: 'Déposez des plaintes avec preuves photo, suivez le statut en temps réel dans les onglets Tous, Résolus et Non résolus.',
+        authorityPortalDesc: 'Examinez toutes les plaintes entrantes, marquez-les comme résolues et tenez les étudiants informés des progrès.',
+        unsolved: 'Non résolu'
+    },
+    es: {
+        dashboard: 'Panel',
+        fileComplaint: 'Presentar queja',
+        settings: 'Configuración',
+        logout: 'Cerrar sesión',
+        login: 'Iniciar sesión',
+        signUp: 'Registrarse',
+        student: 'Estudiante',
+        authority: 'Autoridad',
+        studentLogin: 'Inicio estudiante',
+        authorityLogin: 'Inicio autoridad',
+        totalComplaints: 'Total de quejas del campus',
+        solved: 'Resuelto',
+        pending: 'Pendiente',
+        all: 'Todos',
+        title: 'Título',
+        category: 'Categoría',
+        status: 'Estado',
+        proof: 'Prueba',
+        filedOn: 'Presentado el',
+        actions: 'Acciones',
+        edit: 'Editar',
+        delete: 'Eliminar',
+        markSolved: 'Marcar resuelto',
+        comments: 'Comentarios',
+        report: 'Reportar',
+        welcome: 'Bienvenido',
+        createAccount: 'Crear cuenta',
+        email: 'Correo electrónico',
+        password: 'Contraseña',
+        firstName: 'Nombre',
+        lastName: 'Apellido',
+        submit: 'Enviar',
+        save: 'Guardar',
+        appearance: 'Apariencia',
+        privacy: 'Privacidad',
+        notifications: 'Notificaciones',
+        profile: 'Perfil',
+        security: 'Seguridad',
+        selectLanguage: 'Seleccionar idioma',
+        campusComplaintPortal: 'Portal de quejas del campus',
+        heroTitle1: 'Tu voz',
+        heroTitle2: 'merece',
+        heroTitle3: 'ser escuchada',
+        heroDesc: 'Presenta quejas sobre problemas del campus, sigue su estado y deja que las autoridades las resuelvan — todo en un solo lugar.',
+        getStartedStudent: 'Comenzar como estudiante',
+        authorityPortal: 'Portal de autoridad',
+        studentPortal: 'Portal de estudiante',
+        studentPortalDesc: 'Presenta quejas con pruebas fotográficas, sigue el estado en tiempo real en las pestañas Todos, Resueltos y No resueltos.',
+        authorityPortalDesc: 'Revisa todas las quejas entrantes, márcalas como resueltas y mantén a los estudiantes informados del progreso.',
+        unsolved: 'No resuelto'
+    }
+};
+
+// Language functions
+function toggleLangDropdown() {
+    const dropdown = document.getElementById('langDropdown');
+    dropdown.classList.toggle('show');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+    const langSelector = document.querySelector('.lang-selector');
+    if (langSelector && !langSelector.contains(e.target)) {
+        document.getElementById('langDropdown').classList.remove('show');
+    }
+});
+
+function setLanguage(langCode, langName, flag) {
+    localStorage.setItem('preferredLanguage', langCode);
+    localStorage.setItem('preferredLanguageName', langName);
+    document.getElementById('currentLang').textContent = langName;
+    
+    // Update active state
+    document.querySelectorAll('.lang-option').forEach(opt => opt.classList.remove('active'));
+    event.target.closest('.lang-option').classList.add('active');
+    
+    // Apply translations
+    applyTranslations(langCode);
+    
+    // Close dropdown
+    document.getElementById('langDropdown').classList.remove('show');
+}
+
+function applyTranslations(langCode) {
+    const trans = translations[langCode] || translations.en;
+    
+    // Translate elements with data-translate attribute
+    document.querySelectorAll('[data-translate]').forEach(el => {
+        const key = el.getAttribute('data-translate');
+        if (trans[key]) {
+            el.textContent = trans[key];
+        }
+    });
+    
+    // Translate common nav elements
+    document.querySelectorAll('a').forEach(link => {
+        const text = link.textContent.trim().toLowerCase();
+        if (text === 'dashboard' && trans.dashboard) link.textContent = trans.dashboard;
+        if (text === 'file complaint' && trans.fileComplaint) link.textContent = trans.fileComplaint;
+        if (text.includes('settings') && trans.settings) link.innerHTML = '⚙️ ' + trans.settings;
+        if (text === 'logout' && trans.logout) link.textContent = trans.logout;
+        if (text === 'student login' && trans.studentLogin) link.textContent = trans.studentLogin;
+        if (text === 'authority login' && trans.authorityLogin) link.textContent = trans.authorityLogin;
+        if (text === 'sign up' && trans.signUp) link.textContent = trans.signUp;
+    });
+    
+    // Translate buttons
+    document.querySelectorAll('button').forEach(btn => {
+        const text = btn.textContent.trim().toLowerCase();
+        if (text.includes('save') && trans.save) btn.textContent = trans.save;
+        if (text === 'submit' && trans.submit) btn.textContent = trans.submit;
+        if (text.includes('login') && trans.login) btn.textContent = trans.login;
+    });
+}
+
+// Initialize language on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const savedLang = localStorage.getItem('preferredLanguage') || 'en';
+    const savedLangName = localStorage.getItem('preferredLanguageName') || 'English';
+    
+    document.getElementById('currentLang').textContent = savedLangName;
+    
+    // Mark correct option as active
+    document.querySelectorAll('.lang-option').forEach(opt => {
+        opt.classList.remove('active');
+        if (opt.getAttribute('onclick').includes("'" + savedLang + "'")) {
+            opt.classList.add('active');
+        }
+    });
+    
+    // Apply translations
+    if (savedLang !== 'en') {
+        applyTranslations(savedLang);
+    }
+});
+</script>
+
+</body>
+</html>

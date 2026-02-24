@@ -1,0 +1,25 @@
+{% extends 'complaints/base.html' %}
+{% block title %}Delete Complaint — CampusVoice{% endblock %}
+{% block content %}
+<main>
+    <div style="max-width:500px; margin:0 auto;">
+        <div class="card" style="margin-top:3rem; text-align:center;">
+            <div style="font-size:3rem; margin-bottom:1rem;">🗑️</div>
+            <h2 style="font-family:'Syne',sans-serif; font-weight:800; margin-bottom:0.5rem;">Delete Complaint?</h2>
+            <p style="color:var(--muted); margin-bottom:0.5rem;">You are about to permanently delete:</p>
+            <div style="background:var(--paper); border:1px solid var(--border); border-radius:8px; padding:1rem; margin:1rem 0; text-align:left;">
+                <strong>{{ complaint.title }}</strong>
+                <div style="color:var(--muted); font-size:0.85rem; margin-top:0.25rem;">{{ complaint.get_category_display }} • {{ complaint.created_at|date:"d M Y" }}</div>
+            </div>
+            <p style="color:#dc2626; font-size:0.9rem; margin-bottom:1.5rem;">⚠️ This action cannot be undone.</p>
+            <div style="display:flex; gap:1rem; justify-content:center;">
+                <a href="{% url 'student_dashboard' %}" class="btn btn-outline">Cancel</a>
+                <form method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn" style="background:#dc2626; color:#fff;">Yes, Delete It</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

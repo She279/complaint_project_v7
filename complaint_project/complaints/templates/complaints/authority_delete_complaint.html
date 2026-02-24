@@ -1,0 +1,32 @@
+{% extends 'complaints/base.html' %}
+{% block title %}Delete Complaint — CampusVoice{% endblock %}
+{% block content %}
+<main>
+    <div style="max-width:500px;margin:0 auto;">
+        <div class="card" style="margin-top:3rem;">
+            <div style="text-align:center;margin-bottom:1.5rem;">
+                <div style="font-size:3rem;">🗑️</div>
+                <h2 style="font-family:'Syne',sans-serif;font-weight:800;margin-top:0.5rem;">Delete Complaint</h2>
+                <p style="color:var(--muted);font-size:0.9rem;">This complaint will be deleted and saved to authority records.</p>
+            </div>
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:1rem;margin-bottom:1.5rem;">
+                <strong>{{ complaint.title }}</strong>
+                <div style="font-size:0.85rem;color:var(--muted);margin-top:0.25rem;">
+                    By {{ complaint.student.first_name }} {{ complaint.student.last_name }} • {{ complaint.get_category_display }}
+                </div>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Reason for Deletion</label>
+                    <textarea name="reason" rows="3" placeholder="Why is this complaint being deleted?" required></textarea>
+                </div>
+                <div style="display:flex;gap:1rem;justify-content:flex-end;">
+                    <a href="{% url 'authority_dashboard' %}" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn" style="background:#dc2626;color:#fff;">🗑️ Delete & Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+{% endblock %}
